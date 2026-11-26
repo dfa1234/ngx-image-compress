@@ -9,14 +9,16 @@ jobs:
     build-test-deploy:
         name: Build, test, and deploy the demo only
         runs-on: ubuntu-latest
+        permissions:
+            contents: write
 
         steps:
-            - uses: actions/setup-node@master
+            - uses: actions/setup-node@v4
               with:
-                  node-version: '20'
+                  node-version: '22.22.3'
                   registry-url: 'https://registry.npmjs.org'
 
-            - uses: actions/checkout@master
+            - uses: actions/checkout@v4
 
             - name: 'Install dependency'
               run: npm ci
