@@ -18,8 +18,8 @@ npm i ngx-image-compress
 -   For **visualizing** code examples: https://stackblitz.com/edit/ngx-image-compress
 -   For **performance tests**, in particular on your mobile, please **do not use stackbliz**, put this production-ready application:
     https://image-library.app
--   Compatible with any Angular **version > 9**
--   If you use Angular **version < 9**, you can use `npm install ngx-image-compress@view-engine`
+-   Compatible with any Angular **version 14 and above** (checked from 14 to 22)
+-   If you use an older Angular, **version 8 to 13**, you can use `npm install ngx-image-compress@view-engine`
 
 Angular 13+ differ as there is no need to import the service in your module. You can inject the service in the constructor of your component
 directly.  
@@ -153,6 +153,18 @@ cancel the upload.
 
 If you want the upload promise to reject in such case, please use: `uploadFileOrReject()` or `uploadMultipleFilesOrReject()` instead.
 
+### Opening the camera directly on mobile
+
+Every upload method accepts an optional last parameter, forwarded to the
+[`capture` attribute](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/capture) of the file input. On a mobile device or in a
+PWA, the native camera application opens instead of the file picker. Desktop browsers ignore it.
+
+```ts
+this.imageCompress.uploadFile('environment'); // rear camera
+this.imageCompress.uploadFileOrReject('user'); // front camera
+this.imageCompress.uploadAndGetImageWithMaxSize(MAX_MEGABYTE, false, false, 'environment');
+```
+
 ## compressFile() signature
 
 <a name="compressFile">The signature of compressFile()</a> is:
@@ -192,6 +204,18 @@ That's being said, please note that because of some iOS limitations/bugs when us
 the upload part only (not the canvas itself).
 
 ## Change log
+
+### 2026/12/10 (View Engine build)
+
+-   Entering the coding agent age: consolidating the project once and for all, for every future version.
+-   `uploadAndGetImageWithMaxSize()`, `uploadAndGetImageWithMaxSizeAndMetas()` and `getImageWithMaxSizeAndMetas()` no longer reject when
+    the image is already under the requested size: it is returned as is, without any compression.
+-   New optional `capture` parameter on every upload method, to open the camera directly on mobile. Existing calls are unchanged.
+-   `ngx-image-capture` now emits a JPEG (quality 95) instead of a PNG, reports an error when the camera is refused, and no longer stays
+    stuck in the opened state.
+-   Calling the upload methods or the capture component on the server (SSR) rejects or reports an error instead of throwing.
+-   Debug traces of the max size algorithm are only printed when `debugMode` is set.
+-   `.heic` files can be selected in the upload window, as in the main build.
 
 ### 2023/02/14
 
