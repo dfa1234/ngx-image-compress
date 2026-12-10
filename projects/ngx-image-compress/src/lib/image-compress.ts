@@ -123,7 +123,8 @@ export class ImageCompress {
             }
 
             if (capture) {
-                render.setProperty(inputElement, 'capture', capture);
+                // attribute, not property: `HTMLInputElement.capture` is not implemented by every browser
+                render.setAttribute(inputElement, 'capture', capture);
             }
 
             render.listen(inputElement, 'click', ($event: MouseEvent) => {
@@ -284,7 +285,13 @@ export class ImageCompress {
 
     byteCount = (imgString: DataUrl): number => encodeURI(imgString).split(/%..|./).length - 1;
 
-    async uploadGetImageMaxSize(maxSizeMb: number, debugMode: boolean, render: Renderer2, rejectOnCancel = false, capture?: string): Promise<UploadResponse> {
+    async uploadGetImageMaxSize(
+        maxSizeMb: number,
+        debugMode: boolean,
+        render: Renderer2,
+        rejectOnCancel = false,
+        capture?: string
+    ): Promise<UploadResponse> {
         if (debugMode) {
             console.debug('Ngxthis - Opening upload window');
         }
@@ -321,14 +328,6 @@ export class ImageCompress {
                 console.debug('Ngxthis -', 'Compression from', bytesToMB(previousSize), 'MB to', bytesToMB(newSize), 'MB');
             }
             if (newSize >= previousSize) {
-                // Compression can't reduce the file further
-                if (previousSize < maxSizeMb * 1024 * 1024) {
-                    // Already under the limit, resolve successfully
-                    if (debugMode) {
-                        console.debug('Ngxthis -', 'File is already under the max size:', bytesToMB(previousSize), 'MB');
-                    }
-                    return {...myFile};
-                }
                 if (i === 0) {
                     if (debugMode) {
                         console.debug(

@@ -114,7 +114,12 @@ export class NgxImageCompressService {
      * Same as before, but return more informations (file name...)
      * @param capture optional capture attribute for the input element (e.g. 'environment' or 'user') to open the camera on mobile devices
      */
-    public uploadAndGetImageWithMaxSizeAndMetas(maxSizeMb = 1, debugMode = false, rejectOnCancel = false, capture?: string): Promise<UploadResponse> {
+    public uploadAndGetImageWithMaxSizeAndMetas(
+        maxSizeMb = 1,
+        debugMode = false,
+        rejectOnCancel = false,
+        capture?: string
+    ): Promise<UploadResponse> {
         return this.imageCompress.uploadGetImageMaxSize(maxSizeMb, debugMode, this.render, rejectOnCancel, capture);
     }
 
