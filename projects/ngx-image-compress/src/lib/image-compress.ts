@@ -49,7 +49,7 @@ export class ImageCompress {
         });
     }
 
-    uploadFile(render: Renderer2, multiple = true, rejectOnCancel = false): Promise<UploadResponse | UploadResponse[]> {
+    uploadFile(render: Renderer2, multiple = true, rejectOnCancel = false, capture?: string): Promise<UploadResponse | UploadResponse[]> {
         return new Promise((resolve, reject) => {
             if (typeof navigator === 'undefined' || typeof window === 'undefined') {
                 return reject(new Error('ngx-image-compress: uploadFile is not available in a non-browser environment (SSR).'));
@@ -60,9 +60,9 @@ export class ImageCompress {
             Promise.resolve(isSafari || isIOS)
                 .then(onlyNative => {
                     if (onlyNative) {
-                        return this.generateUploadInputNative(window.document, multiple, rejectOnCancel);
+                        return this.generateUploadInputNative(window.document, multiple, rejectOnCancel, capture);
                     } else {
-                        return this.generateUploadInputRenderer(render, multiple, rejectOnCancel);
+                        return this.generateUploadInputRenderer(render, multiple, rejectOnCancel, capture);
                     }
                 })
                 .then((filesList: FileList | null) => {
@@ -110,7 +110,7 @@ export class ImageCompress {
         });
     }
 
-    generateUploadInputRenderer(render: Renderer2, multiple = true, rejectOnCancel = false) {
+    generateUploadInputRenderer(render: Renderer2, multiple = true, rejectOnCancel = false, capture?: string) {
         let lock = false;
         return new Promise<FileList | null>((resolve, reject) => {
             const inputElement = render.createElement('input');
@@ -120,6 +120,11 @@ export class ImageCompress {
 
             if (multiple) {
                 render.setProperty(inputElement, 'multiple', 'true');
+            }
+
+            if (capture) {
+                // attribute, not property: `HTMLInputElement.capture` is not implemented by every browser
+                render.setAttribute(inputElement, 'capture', capture);
             }
 
             render.listen(inputElement, 'click', ($event: MouseEvent) => {
@@ -150,7 +155,7 @@ export class ImageCompress {
         });
     }
 
-    generateUploadInputNative(documentNativeApi: any, multiple = true, rejectOnCancel = false) {
+    generateUploadInputNative(documentNativeApi: any, multiple = true, rejectOnCancel = false, capture?: string) {
         let lock = false;
         return new Promise<FileList | null>((resolve, reject) => {
             const inputElement = documentNativeApi.createElement('input');
@@ -161,6 +166,10 @@ export class ImageCompress {
 
             if (multiple) {
                 inputElement.setAttribute('multiple', 'true');
+            }
+
+            if (capture) {
+                inputElement.setAttribute('capture', capture);
             }
 
             documentNativeApi.body.appendChild(inputElement);
@@ -276,12 +285,18 @@ export class ImageCompress {
 
     byteCount = (imgString: DataUrl): number => encodeURI(imgString).split(/%..|./).length - 1;
 
-    async uploadGetImageMaxSize(maxSizeMb: number, debugMode: boolean, render: Renderer2, rejectOnCancel = false): Promise<UploadResponse> {
+    async uploadGetImageMaxSize(
+        maxSizeMb: number,
+        debugMode: boolean,
+        render: Renderer2,
+        rejectOnCancel = false,
+        capture?: string
+    ): Promise<UploadResponse> {
         if (debugMode) {
             console.debug('Ngxthis - Opening upload window');
         }
 
-        const myFile: UploadResponse = (await this.uploadFile(render, false, rejectOnCancel)) as UploadResponse;
+        const myFile: UploadResponse = (await this.uploadFile(render, false, rejectOnCancel, capture)) as UploadResponse;
 
         return await this.getImageMaxSize(myFile, maxSizeMb, debugMode, render);
     }
@@ -313,14 +328,6 @@ export class ImageCompress {
                 console.debug('Ngxthis -', 'Compression from', bytesToMB(previousSize), 'MB to', bytesToMB(newSize), 'MB');
             }
             if (newSize >= previousSize) {
-                // Compression can't reduce the file further
-                if (previousSize < maxSizeMb * 1024 * 1024) {
-                    // Already under the limit, resolve successfully
-                    if (debugMode) {
-                        console.debug('Ngxthis -', 'File is already under the max size:', bytesToMB(previousSize), 'MB');
-                    }
-                    return {...myFile};
-                }
                 if (i === 0) {
                     if (debugMode) {
                         console.debug(
