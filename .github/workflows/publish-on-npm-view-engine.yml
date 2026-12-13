@@ -54,4 +54,5 @@ jobs:
         working-directory: ./dist
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npm publish ngx-image-compress --tag view-engine
+        # "./" matters: a current npm reads a bare name as the package already on the registry, not as the folder
+        run: npm publish ./ngx-image-compress --tag view-engine
