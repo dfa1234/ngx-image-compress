@@ -47,6 +47,7 @@ describe(ImageCompress.name, () => {
             },
             setStyle: jasmine.createSpy(),
             setProperty: jasmine.createSpy(),
+            setAttribute: jasmine.createSpy(),
             listen: (target, eventName, callback) => {
                 setTimeout(
                     () => {
@@ -137,6 +138,30 @@ describe(ImageCompress.name, () => {
         expect(mockInput.click).toHaveBeenCalled();
         expect(mockBody.appendChild).toHaveBeenCalled();
     }));
+
+    it('should not set the capture attribute by default', async () => {
+        await imageCompress.generateUploadInputRenderer(mockRender as Renderer2, false);
+        expect(mockRender.setAttribute).not.toHaveBeenCalled();
+    });
+
+    it('should set the capture attribute on the input created with the renderer', async () => {
+        await imageCompress.generateUploadInputRenderer(mockRender as Renderer2, false, false, 'environment');
+        expect(mockRender.setAttribute).toHaveBeenCalledWith(mockInput, 'capture', 'environment');
+    });
+
+    it('should set the capture attribute on the input created with the native js api', () => {
+        const mockBody = {appendChild: jasmine.createSpy(), removeChild: jasmine.createSpy()};
+        imageCompress.generateUploadInputNative({...mockRender, body: mockBody}, false, false, 'user');
+        expect(mockInput.setAttribute).toHaveBeenCalledWith('capture', 'user');
+    });
+
+    it('should forward the capture attribute from the upload entry points', async () => {
+        const spy = spyOn(imageCompress, 'generateUploadInputRenderer').and.callThrough();
+        await imageCompress.uploadFile(mockRender as Renderer2, false, false, 'environment');
+        expect(spy).toHaveBeenCalledWith(mockRender as Renderer2, false, false, 'environment');
+        await imageCompress.uploadGetImageMaxSize(1, false, mockRender as Renderer2, false, 'user');
+        expect(spy).toHaveBeenCalledWith(mockRender as Renderer2, false, false, 'user');
+    });
 
     it('should constrain max width and max height', async () => {
         (mockCanvas.toDataURL as jasmine.Spy).and.returnValue('data-url-test');
