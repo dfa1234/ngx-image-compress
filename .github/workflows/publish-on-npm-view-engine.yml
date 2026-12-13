@@ -9,6 +9,10 @@ jobs:
   build-test-deploy:
     name: Build, test, bump version and deploy the library on npm
     runs-on: ubuntu-latest
+    # npm 6 (Node 10) refuses to run when the .npmrc written by setup-node references an undefined variable.
+    # Placeholder for every step, the real token is only given to the publish step.
+    env:
+      NODE_AUTH_TOKEN: "not-needed-before-publish"
 
     steps:
       - uses: actions/setup-node@master
